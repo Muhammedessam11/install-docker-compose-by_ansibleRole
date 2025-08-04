@@ -1,0 +1,30 @@
+---
+- name: Create destination directory for docker-compose
+  file:
+    path: /usr/local/lib/docker/cli-plugins
+    state: directory
+    mode: '0755'
+    recurse: yes
+
+- name: Download Docker Compose binary
+  get_url:
+    url: "https://github.com/docker/compose/releases/download/{{ compose_version }}/docker-compose-linux-x86_64"
+    dest: /usr/local/lib/docker/cli-plugins/docker-compose
+    mode: '0755'
+
+- name: Ensure Docker Compose is executable
+  file:
+    path: /usr/local/lib/docker/cli-plugins/docker-compose
+    mode: '0755'
+    owner: root
+    group: root
+
+- name: test if Docker Compose is installed
+  command: docker compose version
+  register: compose_version_check
+  ignore_errors: yes
+
+- name: Show Docker Compose version
+  debug:
+    msg: "Docker Compose version: {{ compose_version_check.stdout }}"
+  when: compose_version_check.rc == 0
